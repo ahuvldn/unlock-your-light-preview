@@ -275,23 +275,16 @@
       return r.width > 0 && r.height > 0;
     });
     var gap = 16;
+    var ww = window.innerWidth;
     var w = logo.getBoundingClientRect().width;
-    var minW = window.innerWidth <= 860 ? 48 : 72;
+    var minW = ww <= 480 ? 110 : ww <= 860 ? 150 : 72;
     var steps = 0;
+    if (logoHitsText(logo, children, gap) && ww <= 860) {
+      logo.style.top = "0.2rem";
+      logo.style.right = "0.2rem";
+    }
     while (logoHitsText(logo, children, gap) && w > minW && steps < 24) {
-      w = Math.max(minW, w * 0.88);
-      logo.style.width = w + "px";
-      steps += 1;
-    }
-    if (logoHitsText(logo, children, gap)) {
-      logo.style.top = "0.85rem";
-      logo.style.right = "0.85rem";
-      w = Math.min(w, window.innerWidth <= 860 ? 96 : 120);
-      logo.style.width = w + "px";
-    }
-    steps = 0;
-    while (logoHitsText(logo, children, gap) && w > 44 && steps < 16) {
-      w = Math.max(44, w * 0.85);
+      w = Math.max(minW, w * 0.92);
       logo.style.width = w + "px";
       steps += 1;
     }

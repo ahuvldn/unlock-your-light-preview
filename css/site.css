@@ -25,7 +25,7 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-html, body { margin: 0; padding: 0; background: var(--night); color: var(--text); }
+html, body { margin: 0; padding: 0; background: var(--night); color: var(--text); overflow-x: clip; }
 body {
   font-family: var(--sans);
   font-size: 1.125rem;
@@ -141,7 +141,19 @@ strong { color: #FFFFFF; font-weight: 600; }
 .hero h1 { font-family: var(--display); font-weight: 400; letter-spacing: 0.02em; }
 .hero h1 span { display: block; }
 .hero h1 .line2 { color: var(--gold); font-style: normal; font-weight: 400; }
-.hero h1 .glow-light { display: inline; color: #E2C36B; animation: light-glow 2.4s ease-in-out infinite alternate; }
+.hero h1 .glow-light {
+  display: inline;
+  color: #E2C36B;
+  text-shadow: none;
+  cursor: default;
+  border-radius: 0.06em;
+  transition: text-shadow 0.35s ease;
+}
+.hero h1 .glow-light:hover,
+.hero h1 .glow-light:focus-visible,
+.hero h1 .glow-light:active {
+  animation: light-glow 2.4s ease-in-out infinite alternate;
+}
 @keyframes light-glow {
   from {
     text-shadow:
@@ -293,7 +305,7 @@ body.acuity-blocked .book-fallback-card { display: block; }
   .hero { min-height: auto; }
   .hero-bg img { object-position: 40% 25%; }
   .hero-bg::after { background: linear-gradient(180deg, rgba(2,5,14,0.35) 0%, rgba(2,5,14,0.72) 45%, rgba(2,5,14,0.94) 100%); }
-  .hero-content { margin-left: auto; margin-right: auto; padding: 7.5rem 0 3.5rem; max-width: min(var(--max), calc(100% - 2.5rem)); }
+  .hero-content { margin-left: auto; margin-right: auto; padding: 13.75rem 0 3.5rem; max-width: min(var(--max), calc(100% - 2.5rem)); }
   section { padding: 3.75rem 0; }
   .frame.tall { min-height: 320px; aspect-ratio: 4/5; }
   .cta-band { padding: 5rem 0; }
@@ -302,6 +314,12 @@ body.acuity-blocked .book-fallback-card { display: block; }
   html { scroll-behavior: auto; }
   .btn, .card { transition: none; }
   .hero h1 .glow-light {
+    animation: none;
+    text-shadow: none;
+  }
+  .hero h1 .glow-light:hover,
+  .hero h1 .glow-light:focus-visible,
+  .hero h1 .glow-light:active {
     animation: none;
     text-shadow:
       0 0 8px #E2C36B,
@@ -356,12 +374,19 @@ body.acuity-blocked .book-fallback-card { display: block; }
   right: 7%;
   width: clamp(150px, 20vw, 280px);
   height: auto;
-  pointer-events: none;
+  pointer-events: auto;
   user-select: none;
-  filter:
-    drop-shadow(0 0 14px rgba(226, 195, 107, 0.55))
-    drop-shadow(0 0 32px rgba(226, 195, 107, 0.28));
+  filter: drop-shadow(0 0 6px rgba(226, 195, 107, 0.12));
+  transition: filter 0.4s ease;
   animation: logo-float 7s ease-in-out infinite;
+}
+.hero-float-logo:hover,
+.hero-float-logo:focus-visible,
+.hero-float-logo:active {
+  filter:
+    drop-shadow(0 0 14px rgba(226, 195, 107, 0.7))
+    drop-shadow(0 0 32px rgba(201, 184, 212, 0.5))
+    drop-shadow(0 0 48px rgba(226, 195, 107, 0.32));
 }
 @keyframes logo-float {
   0%, 100% { transform: translateY(0); }
@@ -376,9 +401,9 @@ body.acuity-blocked .book-fallback-card { display: block; }
 }
 @media (max-width: 860px) {
   .hero-float-logo {
-    width: clamp(56px, 16vw, 88px);
-    top: 0.85rem;
-    right: 0.9rem;
+    width: clamp(120px, 28vw, 180px);
+    top: 0.25rem;
+    right: 0.3rem;
   }
 }
 
@@ -454,6 +479,8 @@ body.acuity-blocked .book-fallback-card { display: block; }
   align-items: center;
   isolation: isolate;
   vertical-align: middle;
+  overflow: clip;
+  overflow-clip-margin: 4.5rem;
 }
 .sparkle-button:has(.btn-spark:is(:hover, :focus-visible, :active)) {
   --active: 1;
@@ -605,6 +632,7 @@ body.acuity-blocked .book-fallback-card { display: block; }
   opacity: var(--active, 0);
   transition: opacity var(--transition);
   pointer-events: none;
+  overflow: hidden;
 }
 .particle {
   fill: #E2C36B;
