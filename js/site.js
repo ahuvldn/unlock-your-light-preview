@@ -89,12 +89,14 @@
     });
   }
 
-  function initHeroSparkles() {
-    var canvas = document.getElementById("hero-sparkles");
+  function initSparkleCanvas(canvas, options) {
     if (!canvas) return;
-    var hero = canvas.closest(".hero") || canvas.parentElement;
+    options = options || {};
+    var density = options.density != null ? options.density : 1;
+    var field = options.field || "top";
+    var host = canvas.closest("section, .hero") || canvas.parentElement;
     var ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    if (!ctx || !host) return;
     var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var mobile = window.matchMedia("(max-width: 860px)").matches;
     var width = 0;
@@ -102,12 +104,12 @@
     var particles = [];
     var lines = [];
     var raf = 0;
+    var visible = true;
     var GOLD = [226, 195, 107];
     var LILAC = [201, 184, 212];
-    var AMETHYST = [92, 47, 182];
 
     function resize() {
-      var rect = hero.getBoundingClientRect();
+      var rect = host.getBoundingClientRect();
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = Math.max(1, Math.round(rect.width));
       height = Math.max(1, Math.round(rect.height));
@@ -119,14 +121,15 @@
     }
 
     function makeParticles() {
-      var count = reduce ? (mobile ? 16 : 28) : mobile ? 48 : 130;
+      var count = Math.max(8, Math.round((reduce ? (mobile ? 16 : 28) : mobile ? 48 : 130) * density));
+      var ySpan = field === "full" ? 1 : 0.72;
       particles = [];
       for (var i = 0; i < count; i++) {
         var gold = Math.random() > 0.38;
         var col = gold ? GOLD : LILAC;
         particles.push({
           x: Math.random() * width,
-          y: Math.random() * height * 0.72,
+          y: Math.random() * height * ySpan,
           vx: (Math.random() - 0.5) * 0.22,
           vy: (Math.random() - 0.5) * 0.16 - 0.03,
           r: gold && Math.random() > 0.8 ? 1.6 + Math.random() * 1.4 : 0.6 + Math.random() * 1.1,
@@ -136,7 +139,7 @@
           ph: Math.random() * Math.PI * 2
         });
       }
-      var lineCount = reduce ? 0 : mobile ? 2 : 4;
+      var lineCount = Math.round((reduce ? 0 : mobile ? 2 : 4) * density);
       lines = [];
       for (var j = 0; j < lineCount; j++) {
         lines.push({
@@ -152,6 +155,10 @@
     }
 
     function draw(ts) {
+      if (!visible) {
+        raf = 0;
+        return;
+      }
       ctx.clearRect(0, 0, width, height);
       var t = (ts || 0) / 1000;
 
@@ -172,14 +179,15 @@
         ctx.stroke();
       });
 
+      var ySpan = field === "full" ? 1 : 0.72;
       particles.forEach(function (p) {
         if (!reduce) {
           p.x += p.vx;
           p.y += p.vy;
           if (p.x < -8) p.x = width + 8;
           if (p.x > width + 8) p.x = -8;
-          if (p.y < -8) p.y = height * 0.72;
-          if (p.y > height * 0.78) p.y = -8;
+          if (p.y < -8) p.y = height * ySpan;
+          if (p.y > height * (ySpan + 0.06)) p.y = -8;
         }
         var a = p.base * (0.45 + 0.55 * Math.abs(Math.sin(t * p.tw + p.ph)));
         if (reduce) a = p.base * 0.7;
@@ -196,26 +204,115 @@
         ctx.shadowBlur = 0;
       });
 
-      if (!reduce) raf = requestAnimationFrame(draw);
+      if (!reduce && visible) raf = requestAnimationFrame(draw);
+      else raf = 0;
     }
 
     function start() {
       resize();
       makeParticles();
       if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      if (!visible) return;
       if (reduce) draw(0);
       else raf = requestAnimationFrame(draw);
     }
 
+    function stop() {
+      visible = false;
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    }
+
     start();
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (entries) {
+        var entry = entries[0];
+        visible = !!(entry && entry.isIntersecting);
+        if (visible) start();
+        else stop();
+      }, { threshold: 0.05 });
+      io.observe(host);
+    }
     window.addEventListener("resize", function () {
       mobile = window.matchMedia("(max-width: 860px)").matches;
-      start();
+      if (visible) start();
+      else {
+        resize();
+        makeParticles();
+      }
     });
+  }
+
+  function rectsOverlap(a, b, gap) {
+    return !(a.right + gap <= b.left || a.left >= b.right + gap || a.bottom + gap <= b.top || a.top >= b.bottom + gap);
+  }
+
+  function logoHitsText(logo, children, gap) {
+    var lr = logo.getBoundingClientRect();
+    if (lr.width === 0 || lr.height === 0) return false;
+    for (var i = 0; i < children.length; i++) {
+      var cr = children[i].getBoundingClientRect();
+      if (cr.width === 0 || cr.height === 0) continue;
+      if (rectsOverlap(lr, cr, gap)) return true;
+    }
+    return false;
+  }
+
+  function placeHeroLogo() {
+    var logo = document.querySelector(".hero-float-logo");
+    var content = document.querySelector(".hero-content");
+    if (!logo || !content) return;
+    logo.style.display = "";
+    logo.style.visibility = "visible";
+    logo.style.width = "";
+    logo.style.top = "";
+    logo.style.right = "";
+    logo.style.maxWidth = "";
+
+    var children = Array.prototype.slice.call(content.children).filter(function (el) {
+      var r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    });
+    var gap = 16;
+    var w = logo.getBoundingClientRect().width;
+    var minW = window.innerWidth <= 860 ? 48 : 72;
+    var steps = 0;
+    while (logoHitsText(logo, children, gap) && w > minW && steps < 24) {
+      w = Math.max(minW, w * 0.88);
+      logo.style.width = w + "px";
+      steps += 1;
+    }
+    if (logoHitsText(logo, children, gap)) {
+      logo.style.top = "0.85rem";
+      logo.style.right = "0.85rem";
+      w = Math.min(w, window.innerWidth <= 860 ? 96 : 120);
+      logo.style.width = w + "px";
+    }
+    steps = 0;
+    while (logoHitsText(logo, children, gap) && w > 44 && steps < 16) {
+      w = Math.max(44, w * 0.85);
+      logo.style.width = w + "px";
+      steps += 1;
+    }
+    if (logoHitsText(logo, children, gap)) {
+      logo.style.visibility = "hidden";
+    }
   }
 
   upgradeSparkleButtons();
   initNav();
   initNewsletter();
-  initHeroSparkles();
+  initSparkleCanvas(document.getElementById("hero-sparkles"), { density: 1, field: "top" });
+  initSparkleCanvas(document.getElementById("sessions-sparkles"), { density: 0.55, field: "full" });
+  placeHeroLogo();
+  window.addEventListener("resize", placeHeroLogo);
+  var logoEl = document.querySelector(".hero-float-logo");
+  if (logoEl) {
+    if (logoEl.complete) placeHeroLogo();
+    else logoEl.addEventListener("load", placeHeroLogo);
+  }
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(placeHeroLogo);
+  }
 })();
