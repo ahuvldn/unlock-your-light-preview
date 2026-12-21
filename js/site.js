@@ -263,6 +263,16 @@
     var logo = document.querySelector(".hero-float-logo");
     var content = document.querySelector(".hero-content");
     if (!logo || !content) return;
+    if (window.innerWidth <= 860) {
+      // Mobile: logo sits in normal flow, centred above the preheader.
+      logo.style.display = "";
+      logo.style.visibility = "visible";
+      logo.style.width = "";
+      logo.style.top = "";
+      logo.style.right = "";
+      logo.style.maxWidth = "";
+      return;
+    }
     logo.style.display = "";
     logo.style.visibility = "visible";
     logo.style.width = "";
@@ -292,6 +302,96 @@
       logo.style.visibility = "hidden";
     }
   }
+
+
+  /* Touch-friendly magic: scroll-triggered shimmer + tap glow and sparkle burst.
+     Desktop mouse hover keeps working exactly as before. */
+  function initTouchMagic() {
+    var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    var touchLayout = window.matchMedia("(max-width: 860px), (hover: none)");
+
+    function restart(el, cls, ms) {
+      el.classList.remove(cls);
+      void el.offsetWidth;
+      el.classList.add(cls);
+      window.clearTimeout(el._uylTimer);
+      el._uylTimer = window.setTimeout(function () { el.classList.remove(cls); }, ms);
+    }
+
+    // Scroll-triggered gentle glow / shimmer
+    if ("IntersectionObserver" in window) {
+      var logo = document.querySelector(".hero-float-logo");
+      var light = document.querySelector(".hero h1 .glow-light");
+      var targets = [];
+      if (logo) targets.push(logo);
+      if (light) targets.push(light);
+      document.querySelectorAll("main h2, .card, .choose-card, .quote, .pricing-box").forEach(function (el) {
+        targets.push(el);
+      });
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          var el = entry.target;
+          io.unobserve(el);
+          if (reduceMotion.matches || !touchLayout.matches) return;
+          if (el === logo) restart(el, "uyl-reveal", 1800);
+          else if (el === light) restart(el, "uyl-reveal", 2000);
+          else restart(el, "uyl-shimmer", 2000);
+        });
+      }, { threshold: 0.35, rootMargin: "0px 0px -8% 0px" });
+      targets.forEach(function (el) { io.observe(el); });
+    }
+
+    // Tap sparkle burst (appended to body, absolutely positioned, pointer-events none)
+    function burst(x, y) {
+      if (reduceMotion.matches) return;
+      var layer = document.createElement("span");
+      layer.className = "uyl-burst";
+      layer.setAttribute("aria-hidden", "true");
+      layer.style.left = x + window.scrollX + "px";
+      layer.style.top = y + window.scrollY + "px";
+      var n = 9;
+      for (var i = 0; i < n; i++) {
+        var bit = document.createElement("i");
+        var angle = (360 / n) * i + randomInt(-12, 12);
+        bit.style.setProperty("--rot", angle + "deg");
+        bit.style.setProperty("--dist", randomInt(46, 68) + "px");
+        bit.style.setProperty("--bd", (randomInt(0, 8) / 100) + "s");
+        layer.appendChild(bit);
+      }
+      document.body.appendChild(layer);
+      window.setTimeout(function () { layer.remove(); }, 1100);
+    }
+
+    var lastPointerTap = 0;
+    function onTap(e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var el = t.closest(".hero-float-logo, .hero h1 .glow-light, a.btn, button.btn, .sparkle-button");
+      if (!el) return;
+      if (el.classList.contains("sparkle-button")) el = el.querySelector(".btn") || el;
+      var now = Date.now();
+      if (e.type === "pointerdown") lastPointerTap = now;
+      else if (now - lastPointerTap < 700) return; // click that follows a pointerdown
+      var isTouchLike = e.pointerType ? e.pointerType !== "mouse" : true;
+      if (!isTouchLike && !touchLayout.matches) return; // desktop mouse keeps hover behaviour only
+      if (el.matches(".hero-float-logo, .glow-light")) restart(el, "uyl-tap", 1900);
+      else restart(el, "uyl-tap", 1000);
+      var x = e.clientX, y = e.clientY;
+      if (!x && !y) {
+        var r = el.getBoundingClientRect();
+        x = r.left + r.width / 2;
+        y = r.top + r.height / 2;
+      }
+      burst(x, y);
+    }
+    if (window.PointerEvent) document.addEventListener("pointerdown", onTap, { passive: true });
+    else {
+      document.addEventListener("touchstart", onTap, { passive: true });
+      document.addEventListener("click", onTap);
+    }
+  }
+  initTouchMagic();
 
   upgradeSparkleButtons();
   initNav();
