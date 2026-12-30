@@ -936,3 +936,47 @@ body.acuity-blocked .book-fallback-card { display: block; }
   }
   .uyl-burst { display: none; }
 }
+
+img.new-p03 { object-position: 50% 50%; }
+
+img.new-p04 { object-position: 50% 40%; }
+
+img.new-p08 { object-position: 50% 40%; }
+
+img.new-p15 { object-position: 50% 40%; }
+
+img.new-p17 { object-position: 50% 40%; }
+
+img.new-p20 { object-position: 50% 35%; }
+
+img.new-p06 { object-position: 50% 25%; }
+
+
+.hero-bg img.hero-photo-blur { position:absolute; inset:0; width:100%; height:100%; filter:blur(30px) brightness(.8); object-fit:cover; }
+.hero-bg img.new-p04 { position:absolute; top:0; right:4%; width:55%; height:100%; object-fit:contain; object-position:center top; mask-image:linear-gradient(90deg,transparent 0%,black 20%,black 80%,transparent 100%); filter:brightness(1.25) saturate(1.05); }
+@media (min-width:861px) {
+ .hero-bg img.new-p04 { height:min(100%,max(700px,calc(100svh - 125px))); }
+ .hero-bg::after { background: linear-gradient(90deg,rgba(2,5,14,.94) 0%,rgba(2,5,14,.82) 36%,rgba(2,5,14,.45) 52%,rgba(2,5,14,.22) 70%,rgba(2,5,14,.3) 100%),linear-gradient(180deg,transparent 65%,rgba(2,5,14,.8) 100%); }
+}
+@media (max-width:860px) {
+ .hero-bg img.new-p04 { left:0; right:0; width:100%; height:100%; object-fit:cover; object-position:center top; mask-image:none; filter:brightness(1.3); }
+}
+.about-frame img.new-p06 { object-position:center 30%; }
+@media (min-width:861px) {
+ .hero-bg img.new-p04 {
+   --photo-h: min(100%, max(700px, calc(100svh - 125px)));
+   height: var(--photo-h);
+   width: auto;
+   aspect-ratio: 3/4;
+   right: 8%;
+   -webkit-mask-image:linear-gradient(90deg,transparent 0%,black 22%,black 78%,transparent 100%);
+   mask-image:linear-gradient(90deg,transparent 0%,black 22%,black 78%,transparent 100%);
+ }
+ .hero-bg::after {
+   background: linear-gradient(90deg,rgba(2,5,14,.94) 0%,rgba(2,5,14,.88) 42%,rgba(2,5,14,.30) 61%,rgba(2,5,14,.12) 80%,rgba(2,5,14,.25) 100%),linear-gradient(180deg,transparent 55%,rgba(2,5,14,.65) 100%);
+ }
+}
+@media (max-width:860px) {
+ .hero-bg::after { background:linear-gradient(180deg,rgba(2,5,14,.48) 0%,rgba(2,5,14,.72) 45%,rgba(2,5,14,.94) 100%); }
+}
+#problem img.new-p03 { object-position:50% 80%; }
